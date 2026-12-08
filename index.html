@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hackathon Challenge</title>
+<meta name="claude:search" content="A colorful tech trivia quiz game for a hackathon booth. Players enter a name, answer five timed multiple-choice questions, and win a certificate image with a score of at least 4 out of 5.">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;font-family:Arial,sans-serif;background:linear-gradient(135deg,#fff0f6,#eee7ff,#fff2d9);color:#292044;min-height:100vh;display:grid;place-items:center}
+main{width:min(620px,100%);background:white;border-radius:24px;padding:26px;box-shadow:0 12px 40px #55308022}
+.hero{text-align:center;color:white;background:linear-gradient(120deg,#7138d8,#ed4a9c,#ff9c40);padding:25px;border-radius:18px;margin-bottom:20px}
+h1{font-size:clamp(27px,6vw,40px);margin:8px 0}.muted{color:#746b83}.stats{display:flex;gap:10px;margin:16px 0}.stat{flex:1;text-align:center;background:#f5f1fb;padding:12px;border-radius:12px}.stat b{display:block;font-size:24px}
+button{border:0;border-radius:12px;padding:14px;font-weight:bold;font-size:16px;cursor:pointer}button:disabled{cursor:default;opacity:.8}.primary{width:100%;color:white;background:linear-gradient(100deg,#783ce2,#e34e9d)}.answer{width:100%;text-align:left;background:#f7f4fb;border:2px solid #e9e1f2;margin:5px 0;color:#292044}.answer.correct{border-color:#16a36a;background:#e9f8f0}.answer.wrong{border-color:#e34e65;background:#fff0f1}
+input{width:100%;padding:13px;border:1px solid #d9cfe5;border-radius:10px;font-size:16px;margin:8px 0 15px}.hidden{display:none!important}.progress{height:9px;background:#eee8f5;border-radius:10px;overflow:hidden;margin:12px 0 20px}.progress div{height:100%;background:#a34de1;width:0}.question{text-align:center;font-size:22px;margin:15px 0}.feedback{text-align:center;font-weight:bold;min-height:25px;margin:10px}
+</style></head>
+<body><main>
+<div class="hero"><div style="font-size:38px">🚀 🧠 🎮</div><h1>HACKATHON CHALLENGE!</h1><b>Think fast. Code smart. Win big!</b><p>Answer 5 questions • Win candy + a certificate</p></div>
+<section id="welcome"><h2>🎯 Ready for the challenge?</h2><p class="muted">Enter your name and test your tech knowledge!</p><label for="player"><b>Your name</b></label><input id="player" maxlength="35" placeholder="Enter your name"><div class="stats"><div class="stat"><b>5</b>Questions</div><div class="stat"><b>30s</b>Each</div><div class="stat"><b>4/5</b>To win</div></div><p>📜 Each correct answer earns 1 point. Score at least 4/5 to win!</p><button class="primary" id="start">START CHALLENGE 🚀</button><p id="err" style="color:#d33"></p></section>
+<section id="game" class="hidden"><div class="stats"><div class="stat"><b id="qn">1/5</b>Question</div><div class="stat"><b id="score">0</b>Score</div><div class="stat"><b id="timer">30</b>Seconds</div></div><div class="progress"><div id="bar"></div></div><div style="text-align:center;font-size:38px" id="emoji">💻</div><div class="question" id="question"></div><div id="answers"></div><div class="feedback" id="feedback"></div><button class="primary hidden" id="next">NEXT QUESTION →</button></section>
+<section id="result" class="hidden"><div style="text-align:center"><div id="resultEmoji" style="font-size:60px">🏆</div><h2 id="resultTitle">Challenge complete!</h2><p id="resultText"></p><div class="stat"><b id="finalScore">0/5</b>FINAL SCORE</div><h3 id="prize"></h3><button class="primary hidden" id="print">🏅 GET MY CERTIFICATE</button><br><br><button id="again" class="primary" style="background:#eee7f5;color:#39264f">PLAY AGAIN</button></div><h3>📊 Your answers</h3><div id="review"></div></section>
+<section id="certificate" class="hidden"><img id="certImg" alt="" style="width:100%;display:block;border-radius:8px"><p style="text-align:center"><b>📱 Phone:</b> press and hold the certificate to save it<br><b>💻 Computer:</b> right-click it and choose "Save image"</p><button class="primary" id="back">← BACK TO RESULTS</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const bank=[
+['🌐','What does HTML stand for?',['HyperText Markup Language','HighText Machine Language','Hyper Transfer Main Link','Home Tool Markup Language'],0],
+['🎨','Which language is mainly used to style web pages?',['Python','CSS','Java','C++'],1],
+['🧠','What does AI stand for?',['Automatic Internet','Advanced Interface','Artificial Intelligence','Applied Information'],2],
+['⚙️','What does CPU stand for?',['Central Processing Unit','Computer Personal Unit','Central Program Utility','Control Power Unit'],0],
+['💻','Which symbol checks strict equality in JavaScript?',['=','==','===','!='],2],
+['🐍','Which programming language is named after a snake?',['Java','Python','Ruby','Swift'],1],
+['🗄️','What is the main purpose of a database?',['Edit photos','Store and organize data','Design logos','Play music'],1],
+['🔗','What does URL stand for?',['Universal Record Link','Uniform Resource Locator','User Reference List','Unified Routing Language'],1],
+['🛡️','What does HTTPS help provide?',['Secure communication','Faster typing','More storage','Free internet'],0],
+['📱','Which is a JavaScript library for building user interfaces?',['React','MySQL','Linux','Photoshop'],0],
+['🔢','What is 5 + 3 * 2?',['16','13','11','10'],2],
+['🌍','What does API stand for?',['Application Programming Interface','Applied Program Internet','Advanced Personal Input','Application Process Integration'],0],
+['🐙','Which tool is commonly used for version control?',['Git','Excel','Figma','PowerPoint'],0],
+['🧩','What does debugging mean?',['Creating a password','Finding and fixing errors','Deleting a database','Designing a website'],1],
+['📡','What does Wi-Fi allow devices to do?',['Connect wirelessly to a network','Print without ink','Charge faster','Increase screen size'],0],
+['📦','Which of these is a relational database?',['MongoDB','MySQL','Redis','Firebase Storage'],1],
+['🔐','Which is the strongest password?',['123456','password','Renad2026','T!ger#82Moon$'],3],
+['☁️','What is cloud computing?',['Using remote computing resources over the internet','Weather forecasting','Storing files only on USB','A type of computer screen'],0],
+['🧑‍💻','What does IDE stand for?',['Internet Data Exchange','Integrated Development Environment','Internal Design Engine','Input Device Editor'],1],
+['🔄','Which Git command downloads a remote repository?',['git push','git commit','git clone','git status'],2]
+];
+let player='',qs=[],idx=0,score=0,time=30,tick=null,locked=false,records=[];
+function show(id){['welcome','game','result','certificate'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function stop(){clearInterval(tick);tick=null}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('start').onclick=()=>{player=$('player').value.trim();if(!player){$('err').textContent='Please enter your name first!';return}$('err').textContent='';qs=shuffle(bank).slice(0,5);idx=score=0;records=[];show('game');render()};
+function render(){locked=false;time=30;$('qn').textContent=(idx+1)+'/5';$('score').textContent=score;$('timer').textContent=time;$('bar').style.width=(idx/5*100)+'%';$('emoji').textContent=qs[idx][0];$('question').textContent=qs[idx][1];$('feedback').textContent='';$('next').classList.add('hidden');$('answers').replaceChildren();qs[idx][2].forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent='ABCD'[i]+'. '+a;b.onclick=()=>choose(i);$('answers').append(b)});stop();tick=setInterval(()=>{time--;$('timer').textContent=time;if(time<=0){stop();choose(-1)}},1000)}
+function choose(n){if(locked)return;locked=true;stop();let q=qs[idx],ok=n===q[3];if(ok)score++;records.push({q:q[1],a:n<0?'Time ran out':q[2][n],correct:q[2][q[3]],ok});[...$('answers').children].forEach((b,i)=>{b.disabled=true;if(i===q[3])b.classList.add('correct');else if(i===n)b.classList.add('wrong')});$('feedback').textContent=n<0?'⏰ Time is up! Correct answer: '+q[2][q[3]]:ok?'🎉 Correct! Great job!':'❌ Correct answer: '+q[2][q[3]];$('feedback').style.color=ok?'#16a36a':'#d33';$('score').textContent=score;$('bar').style.width=((idx+1)/5*100)+'%';$('next').textContent=idx===4?'SEE MY RESULTS 🏆':'NEXT QUESTION →';$('next').classList.remove('hidden')}
+$('next').onclick=()=>{idx++;if(idx===5)finish();else render()};
+function finish(){stop();show('result');let win=score>=4;$('resultEmoji').textContent=win?'🏆🎉🍬':'💪🌟';$('resultTitle').textContent=win?'YOU ARE A CHAMPION!':'NICE TRY!';$('resultText').textContent=player+', you completed the challenge!';$('finalScore').textContent=score+'/5';$('prize').textContent=win?'🎁 You earned a certificate and candy!':'Keep practicing and try again for your prize!';$('print').classList.toggle('hidden',!win);$('review').replaceChildren();records.forEach((r,i)=>{let d=document.createElement('p');d.style.cssText='background:#f5f1fb;padding:10px;border-radius:9px';d.textContent=(r.ok?'✅ ':'❌ ')+(i+1)+'. '+r.q+' — '+r.a+(r.ok?'':' (Correct: '+r.correct+')');$('review').append(d)})}
+function drawCert(){const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#a875e7';x.lineWidth=10;x.strokeRect(30,30,W-60,H-60);x.lineWidth=4;x.strokeRect(50,50,W-100,H-100);x.textAlign='center';
+const t=(s,y,size,col,w='',cx=W/2)=>{x.fillStyle=col;x.font=w+' '+size+'px Arial,sans-serif';x.fillText(s,cx,y)};
+t('🏆 🎉 🏆',150,68,'#000');t('HACKATHON CHALLENGE',225,34,'#8052bb','bold');t('CERTIFICATE',335,96,'#8045cc','bold');t('OF ACHIEVEMENT',395,38,'#292044','bold');t('This certificate is proudly presented to',480,34,'#292044');
+let z=76;x.font='bold '+z+'px Arial,sans-serif';while(x.measureText(player).width>1250&&z>28){z-=2;x.font='bold '+z+'px Arial,sans-serif'}
+t(player,580,z,'#8045cc','bold');x.fillStyle='#d6b9f7';x.fillRect(300,615,W-600,4);
+t('For successfully completing the Hackathon Challenge and',685,34,'#292044');t('demonstrating outstanding tech knowledge and quick thinking!',732,34,'#292044');t('🏅 HACKATHON CHAMPION 🏅',820,46,'#8045cc','bold');
+x.fillStyle='#292044';x.fillRect(240,950,400,3);x.fillRect(960,950,400,3);t('Organizer',995,30,'#292044','',440);t('Date',995,30,'#292044','',1160);t('KEEP INNOVATING. KEEP CREATING. 🚀',1050,30,'#936cc4','bold');
+$('certImg').src=c.toDataURL('image/png');$('certImg').alt='Certificate of achievement for '+player}
+$('print').onclick=()=>{drawCert();show('certificate');window.scrollTo(0,0)};
+$('back').onclick=()=>{show('result');window.scrollTo(0,0)};
+$('again').onclick=()=>{stop();$('player').value=player;show('welcome')};
+</script></body></html>
